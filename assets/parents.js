@@ -1,5 +1,7 @@
 /* 삶이 있는 신앙 — 부모 공간 (supabase/006_parents.sql). Needs auth.js.
  *  - <section data-kkd-full data-program data-day>   members-only book text (table parent_texts), shown after login
+ *    with data-kkd-quiet: no lock of its own (empty until an approved member is in) — 「오늘의 문답」 + 「말씀 한 줄」
+ *    (program kkumkkudap-qa); the page's one lock box sits in the main data-kkd-full section below it
  *  - <div data-pboard data-program data-tags>          「고민 나누기」 board (parent_posts, read through rpc parent_board)
  *  - <div data-pthread data-program data-day>          「우리 집 이야기」 per day (parent_comments, rpc parent_thread)
  *  - <div data-kkd-check data-program data-day>        「오늘 읽었어요 ✓」 attendance button (parent_progress)
@@ -50,9 +52,10 @@
   function fullText(box) {
     var prog = box.getAttribute('data-program'), day = box.getAttribute('data-day');
     if (!/^[a-z][a-z0-9_-]{1,30}$/.test(prog) || !/^\d{1,2}$/.test(day)) return;
-    var keep = box.querySelector('.kd-lock'), stamp = stamper();
+    var keep = box.querySelector('.kd-lock'), quiet = box.hasAttribute('data-kkd-quiet'), stamp = stamper();
     function paint() {
       var ok = stamp();
+      if (state() !== 'member' && quiet) { box.textContent = ''; return; }
       if (state() !== 'member') { box.textContent = ''; box.appendChild(state() === 'out' && keep ? keep : lockBox('전문을 읽을')); return; }
       box.textContent = ''; box.appendChild(h('p', { class: 'wait', text: '전문을 여는 중입니다…' }));
       A.api('GET', '/rest/v1/parent_texts?select=title,body_html&program=eq.' + prog + '&day=eq.' + day).then(function (rows) {
@@ -208,11 +211,12 @@
   }
   function stripBox(box) {
     var prog = box.getAttribute('data-program'); if (!/^[a-z][a-z0-9_-]{1,30}$/.test(prog)) return;
-    function cells(done) {
+    function cells(done, links) {   // links only for approved members: the day pages are locked for everyone else
       var ol = h('ol', { class: 'kstrip', 'aria-label': '20일 출석' });
       for (var i = 1; i <= 20; i++) {
-        var on = !!done[i];
-        ol.appendChild(h('li', { class: on ? 'on' : '' }, h('a', { href: 'day' + ('0' + i).slice(-2) + '/', 'aria-label': i + '일차' + (on ? ' 읽음' : ''), text: String(i) })));
+        var on = !!done[i], a = { 'aria-label': i + '일차' + (on ? ' 읽음' : ''), text: String(i) };
+        if (links) a.href = 'day' + ('0' + i).slice(-2) + '/';
+        ol.appendChild(h('li', { class: on ? 'on' : '' }, h('a', a)));   // <a> without href = plain, not clickable
       }
       return ol;
     }
@@ -220,12 +224,12 @@
     function paint() {
       box.textContent = '';
       var s = state(), ok = stamp();
-      if (s !== 'member') { box.appendChild(cells({})); box.appendChild(h('p', { class: 'wait', text: s === 'wait' ? '회원 승인 뒤에 내 출석이 쌓입니다.' : '로그인하면 내 출석을 볼 수 있습니다. 날마다 한 날씩 「오늘 읽었어요 ✓」를 누릅니다.' })); return; }
+      if (s !== 'member') { box.appendChild(cells({}, false)); box.appendChild(h('p', { class: 'wait', text: s === 'wait' ? '회원 승인 뒤에 내 출석이 쌓입니다.' : '로그인하면 내 출석을 볼 수 있습니다. 날마다 한 날씩 「오늘 읽었어요 ✓」를 누릅니다.' })); return; }
       myProgress(prog).then(function (rows) {
         if (!ok() || state() !== 'member') return;
         var done = {}; rows.forEach(function (r) { done[r.day] = r.kst_date; });
         box.appendChild(h('p', { class: 'kcount' }, h('b', { text: rows.length + ' / 20' }), rows.length >= 20 ? h('span', { class: 'badge', text: '20일 완주' }) : null));
-        box.appendChild(cells(done));
+        box.appendChild(cells(done, true));
         if (rows.length && rows.length < 20) box.appendChild(h('p', { class: 'wait', text: '마지막 체크 ' + rows[rows.length - 1].kst_date.replace(/-/g, '. ') + '. · 다음은 ' + (rows.length + 1) + '일차입니다.' }));
       }, function () { if (ok()) box.appendChild(h('p', { class: 'wait', text: '출석 기록을 불러오지 못했습니다.' })); });
     }
