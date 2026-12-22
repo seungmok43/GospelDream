@@ -572,27 +572,29 @@ h2 small{font-size:.64em;font-weight:700;color:var(--red)}
 .pform .ck{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-size:15.5px}.pform .ck input{width:20px;height:20px;flex:none;margin-top:3px}
 .pform .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.pform .btn{cursor:pointer}.pform .cnt{font-size:13px;color:var(--mute)}
 @media (max-width:760px){.pcards{grid-template-columns:1fr}.kkd blockquote{font-size:17px;padding:14px 16px}.kdays a{grid-template-columns:84px 1fr}.pt.answer,.pform.answerf{margin-left:8px}}
-/* ---- 부모 공간 테마 (body.parents only) — owner's choice 12-22: 05 「저녁 식탁의 불빛」. Change the --p-* values to swap the mood.
-   Night navy page, cream text, gold accent; long reading text sits on cream cards. Fonts self-hosted (OFL), loaded only here. */
+/* ---- 꿈꾸답 사이트 테마 (body.parents) — 12-22 owner: 「좀 더 밝고 따뜻한 명화」. Drawn from Monet, Les Coquelicots (1873).
+   Flat light colours: ivory page, green-brown text, poppy-red accent (white text on it), pale sage panels, white reading cards.
+   (The night theme of earlier today is kept in _검토/site.css.night.) Fonts self-hosted (OFL), loaded only here. */
 @font-face{font-family:"Pretendard";src:url("parents/PretendardVariable.subset.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Gowun Batang";src:url("parents/GowunBatang-Bold.subset.woff2") format("woff2");font-weight:700;font-display:swap}
-body.parents{--p-bg:#14233A;--p-text:#F3E9CF;--p-gold:#E4B95F;--p-soft:#25395A;--p-line:#4C5F80;--p-mute:#CFC6AE;--p-ink:#14233A;
- --p-card:#F3E9CF;--p-card2:#E8DCBC;--p-cardline:#C8B68C;--p-cardgold:#7A5200;--p-cardmute:#4A5466;
+body.parents{--p-bg:#FBF6EA;--p-text:#2F3A26;--p-gold:#B83E27;--p-onacc:#FFFFFF;--p-soft:#DCE5CF;--p-line:#B9C4A6;--p-mute:#5A6150;--p-ink:#2F3A26;
+ --p-card:#FFFFFF;--p-card2:#EEF3E6;--p-cardline:#D5DCC8;--p-cardgold:#A8361F;--p-cardmute:#5A6150;--p-foot:#DCE5CF;
  --paper:var(--p-bg);--hunter:var(--p-text);--warm:var(--p-soft);--olive:var(--p-line);--oliveL:var(--p-soft);--flame:var(--p-gold);--red:var(--p-gold);--mute:var(--p-mute);
  --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;font-family:var(--sans);
- background:radial-gradient(ellipse 1100px 460px at 50% 0,rgba(228,185,95,.13),rgba(228,185,95,0) 70%) no-repeat,var(--p-bg);color:var(--p-text)}
+ background:var(--p-bg);color:var(--p-text)}
 body.parents h1,body.parents h2,body.parents h3,body.parents .kkd h4,body.parents .kkd h5{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.02em}
 body.parents .top{background:transparent}
 body.parents a{text-decoration-color:var(--p-gold)}
 body.parents .loginbtn,body.parents .adminbtn{background:transparent;color:var(--p-text)}
-body.parents .adminbtn.has{background:var(--p-gold);border-color:var(--p-gold);color:var(--p-ink)}
-body.parents .btn{background:var(--p-gold);border-color:var(--p-gold);color:var(--p-ink)}
+body.parents .adminbtn.has{background:var(--p-gold);border-color:var(--p-gold);color:var(--p-onacc)}
+body.parents .btn{background:var(--p-gold);border-color:var(--p-gold);color:var(--p-onacc)}
 body.parents .btn.ghost{background:transparent;border-color:var(--p-text);color:var(--p-text)}
-body.parents .tab{color:var(--p-ink)}
+body.parents .tab{color:var(--p-onacc)}
 body.parents .src,body.parents .wait{color:var(--p-mute)}
 body.parents mark{color:var(--p-ink)}
 body.parents .kkd blockquote blockquote{background:var(--p-bg)}
-body.parents .foot{background:#0D1829;color:var(--p-text)}
+body.parents .foot{background:var(--p-foot);color:var(--p-text)}
+body.parents .foot a,body.parents .foot b{color:var(--p-text)}body.parents .foot a{text-decoration-color:var(--p-gold)}
 /* cream reading cards: members-only full text, board, day comments, forms */
 body.parents .kd-full,body.parents .pth{--hunter:var(--p-ink);--warm:var(--p-card2);--olive:var(--p-cardline);--oliveL:var(--p-card2);--flame:var(--p-cardgold);--red:var(--p-cardgold);--mute:var(--p-cardmute);
  background:var(--p-card);color:var(--p-ink);padding:26px 28px;border-radius:4px}
@@ -611,9 +613,9 @@ body.parents .pth select,body.parents .pth textarea{background:#FFFDF7;color:var
 body.parents .pth .lk{color:var(--p-ink)}
 /* one painting at the top of /parents/ only */
 .pbanner{margin:18px 0 0;width:min(1180px,calc(100vw - 48px));position:relative;left:50%;transform:translateX(-50%)}
-.pbanner img{display:block;width:100%;height:300px;object-fit:cover;object-position:50% 16%;border-radius:3px}
+.pbanner img{display:block;width:100%;height:320px;object-fit:cover;object-position:50% 78%;border-radius:3px}
 .pbanner figcaption{font-size:12.5px;line-height:1.5;color:var(--p-mute);margin-top:8px}
-@media (max-width:760px){.pbanner{width:100vw}.pbanner img{height:190px;border-radius:0;object-position:50% 12%}.pbanner figcaption{padding:0 20px}
+@media (max-width:760px){.pbanner{width:100vw}.pbanner img{height:220px;border-radius:0;object-position:72% 88%}.pbanner figcaption{padding:0 20px}
  body.parents .kd-full,body.parents .pth{padding:20px 18px;margin-left:-6px;margin-right:-6px}}
 /* ---- 꿈꾸답 출석 체크 (colours come from the variables, so the parents theme applies) */
 .kd-check{margin:26px 0 0;padding:16px 18px;border:1.5px solid var(--hunter);background:var(--warm)}
@@ -621,8 +623,8 @@ body.parents .pth .lk{color:var(--p-ink)}
 .kd-check .btn[disabled]{opacity:.55;cursor:default}.kd-check .kwhy{font-size:15px;color:var(--mute)}.kd-check .err{margin:8px 0 0;font-weight:700;color:var(--red)}
 .kstrip{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:620px}
 .kstrip a{display:flex;align-items:center;justify-content:center;aspect-ratio:1;border:1.5px solid var(--olive);font-weight:800;font-size:15px;text-decoration:none;color:var(--mute)}
-.kstrip li.on a{background:var(--flame);border-color:var(--flame);color:var(--p-ink,#1C2B18)}
+.kstrip li.on a{background:var(--flame);border-color:var(--flame);color:var(--p-onacc,var(--p-ink,#1C2B18))}
 .kcount{display:flex;align-items:center;gap:12px;margin:0 0 4px}.kcount b{font-size:26px;letter-spacing:-.03em}
-.kcount .badge{background:var(--flame);color:var(--p-ink,#1C2B18);font-weight:800;font-size:15px;padding:3px 12px;border-radius:99px}
+.kcount .badge{background:var(--flame);color:var(--p-onacc,var(--p-ink,#1C2B18));font-weight:800;font-size:15px;padding:3px 12px;border-radius:99px}
 @media (max-width:760px){.kstrip{gap:5px}.kstrip a{font-size:13.5px}}
 body.parents .kd-full>h2:first-child{margin-top:0;border-top:0;padding-top:0}
