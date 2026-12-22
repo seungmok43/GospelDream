@@ -4,6 +4,13 @@
   var A = window.FWLAuth, box = document.getElementById('acct'); if (!A || !box) return;
   var h = A.h;
   function say(el, t, err) { el.textContent = t; el.className = err ? 'out err' : 'out'; }
+  var themeSaving = false;   // a theme save is in flight
+  function syncPicker() {   // the picker on the page shows the theme in use and is locked while saving
+    var f = document.querySelector('#theme .tpicker'); if (!f) return;
+    f.disabled = themeSaving;
+    var cur = window.KKDTheme && window.KKDTheme.current();
+    Array.prototype.forEach.call(f.querySelectorAll('input'), function (i) { i.checked = i.value === cur; });
+  }
 
   function paint() {
     box.textContent = '';
@@ -41,6 +48,30 @@
     } }, h('label', { for: 'a-nm', text: '이름' }), nm, h('label', { for: 'a-ch', text: '교회' }), ch, h('label', { for: 'a-dp', text: '섬기는 부서 · 구분' }), dp,
       h('button', { class: 'btn', type: 'submit', text: '저장' }), o2));
 
+    // 나의 테마 (only where themes.js is loaded): saved in user_metadata.kkd_theme, applied on every device after login.
+    // One save at a time, page-wide (themeSaving lives outside paint, so a repaint cannot start a second one).
+    var TP = window.KKDTheme, theme = null;
+    if (TP && A.updateTheme) {
+      var o4 = h('p', { class: 'out', role: 'status', id: 'theme-out' });
+      var meta = u.user_metadata && TP.clean(u.user_metadata.kkd_theme);
+      var pk = TP.picker({ legend: '나의 테마 고르기', value: meta || TP.current(), preview: false, onPick: function (k) {
+        if (themeSaving) { syncPicker(); return; }
+        var before = TP.current(), g = A.gen();
+        themeSaving = true; TP.apply(k); syncPicker(); say(o4, '저장하는 중…');
+        A.updateTheme(k).then(function () {
+          // an auth emit during the PUT (e.g. a profile reload) may have re-applied the old metadata theme: put the saved one back
+          if (A.gen() === g) TP.apply(k);
+          done(false, '저장했습니다. 다른 기기에서도 로그인하면 이 테마로 보입니다.');
+        },
+          function (er) { if (A.gen() === g) TP.apply(before); done(true, er && er.message === 'stale' ? '' : A.msg(er)); });
+        function done(err, t) {
+          themeSaving = false; syncPicker();
+          var cur = document.getElementById('theme-out'); if (cur && A.gen() === g && t) say(cur, t, err);
+        }
+      } });
+      pk.disabled = themeSaving;
+      theme = h('section', { class: 'sec', id: 'theme' }, h('h2', { text: '나의 테마' }), pk, o4);
+    }
     var out = h('section', { class: 'sec' }, h('h2', { text: '로그아웃' }),
       h('button', { class: 'btn ghost', type: 'button', text: '이 기기에서 로그아웃', onclick: function () { A.logout(); } }));
 
@@ -58,6 +89,7 @@
     if (landing === 'recovery') box.appendChild(pwSec);
     box.appendChild(info);
     if (landing !== 'recovery') box.appendChild(pwSec);
+    if (theme) box.appendChild(theme);
     box.appendChild(out); box.appendChild(del);
     if (landing === 'recovery') pw.focus();
   }

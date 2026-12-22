@@ -117,6 +117,21 @@
         function (e) { if (g !== gen) throw { message: 'stale' }; throw e; });
     });
   }
+  // Save the reader's theme on the account: PUT /auth/v1/user {data:{kkd_theme}} — only this one field, only an allowlisted key.
+  // The returned user is kept in the saved session ONLY if nothing changed meanwhile: same auth generation, same user id,
+  // and the session stored in localStorage is still exactly this tab's session (another tab may have logged out,
+  // switched account or rotated the refresh token). No emit: the page that asked updates itself, nothing else repaints.
+  function updateTheme(key) {
+    var t = window.KKDTheme && window.KKDTheme.clean(key);
+    if (!t) return Promise.reject({ message: 'not_allowed' });
+    var g = gen;
+    return api('PUT', '/auth/v1/user', { data: { kkd_theme: t } }).then(function (u) {
+      var s = state.session, disk = load();
+      var same = g === gen && s && u && u.id === uidOf(s) && disk && disk.access_token === s.access_token && disk.refresh_token === s.refresh_token;
+      if (same) save({ access_token: s.access_token, refresh_token: s.refresh_token, expires_at: s.expires_at, user: u });
+      return t;   // saved on the server either way
+    });
+  }
   function loadProfile() {
     if (!state.session) return Promise.resolve(null);
     var g = gen;
@@ -222,6 +237,8 @@
         var em = h('input', { type: 'email', id: 'fwl-em2', autocomplete: 'email', required: true });
         var pw = h('input', { type: 'password', id: 'fwl-pw2', autocomplete: 'new-password', minlength: '8', required: true });
         var ok = h('input', { type: 'checkbox', id: 'fwl-ok', required: true });
+        // theme picker (only on sites that load themes.js); the value is allowlisted again by KKDTheme.clean
+        var TP = window.KKDTheme, tp = TP && TP.picker ? TP.picker({ hint: '읽는 화면의 그림과 색입니다. 나중에 「내 정보」에서 바꿀 수 있습니다.' }) : null;
         return h('form', { onsubmit: function (e) {
           e.preventDefault();
           if (!ok.checked) { say(MSG.consent_required, true); return; }
@@ -229,7 +246,10 @@
           say('가입하는 중…');
           var a = ++attempt, cur = function () { return a === attempt; };
           req('POST', '/auth/v1/signup?redirect_to=' + encodeURIComponent(RETURN_URL),
-            { email: em.value.trim(), password: pw.value, data: { display_name: nm.value.trim(), church: ch.value.trim(), dept: dp.value, consent: 'yes' } })
+            { email: em.value.trim(), password: pw.value, data: (function () {
+              var d = { display_name: nm.value.trim(), church: ch.value.trim(), dept: dp.value, consent: 'yes' };
+              var t = tp && TP.clean(tp.value()); if (t) d.kkd_theme = t;
+              return d; })() })
             .then(function (r) {
               if (!cur()) return;
               if (r && r.access_token) {
@@ -257,6 +277,7 @@
           h('label', { for: 'fwl-dp', text: '섬기는 부서 · 구분' }), dp,
           h('label', { for: 'fwl-em2', text: '이메일' }), em,
           h('label', { for: 'fwl-pw2', text: '비밀번호 (8자 이상)' }), pw,
+          tp,
           h('label', { class: 'ck', for: 'fwl-ok' }, ok, h('span', null, '(필수) 만 14세 이상이며, 이름·교회·부서(구분)·이메일을 회원 관리와 자료 제공에 쓰고 미국 회사 Supabase의 서버(서울)에 보관하는 데 동의합니다. ',
             h('a', { href: HOME + 'privacy/', target: '_blank', text: '개인정보처리방침 보기' }))),
           h('button', { class: 'go', type: 'submit', text: '가입하기' }));
@@ -374,6 +395,7 @@
     profile: function () { return state.profile; },
     landing: function () { return state.landing || ''; },
     gen: function () { return gen; },
+    updateTheme: updateTheme,
     reloadProfile: function () { return loadProfile().then(function () { emit(); }); },
     onChange: function (f) { listeners.push(f); }
   };

@@ -628,3 +628,21 @@ body.parents .pth .lk{color:var(--p-ink)}
 .kcount .badge{background:var(--flame);color:var(--p-onacc,var(--p-ink,#1C2B18));font-weight:800;font-size:15px;padding:3px 12px;border-radius:99px}
 @media (max-width:760px){.kstrip{gap:5px}.kstrip a{font-size:13.5px}}
 body.parents .kd-full>h2:first-child{margin-top:0;border-top:0;padding-top:0}
+/* ---- 테마 고르기 (themes.js): picker cards in the signup window and on 내 정보; footer preview buttons */
+.tpicker{border:0;padding:0;margin:14px 0 6px;min-width:0}.tpicker legend{font-weight:800;font-size:16px;padding:0;margin-bottom:4px}
+.tpicker .small{margin:0 0 8px;font-size:13.5px;color:var(--mute)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* :is(#acct,…) outranks the generic `#acct label` / `.fwl-md label` block rules */
+:is(#acct,.fwl-md,body) .tpicker label.tcard{position:relative;display:grid;grid-template-columns:112px 1fr;grid-template-rows:auto auto 1fr;gap:2px 12px;align-items:start;
+ padding:10px;border:1.5px solid var(--p-line,#ccc);border-radius:6px;background:var(--p-card,#fff);color:var(--p-ink,#222);cursor:pointer;font-weight:400;margin:0}
+.tcard input{position:absolute;opacity:0;width:1px;height:1px}
+.tcard img{grid-row:1/4;width:112px;height:auto;aspect-ratio:360/203;object-fit:cover;border-radius:3px;display:block}
+.tcard .tt{font-weight:800;font-size:15px;line-height:1.35}.tcard .ta{font-size:12.5px;color:var(--p-cardmute,#666)}
+.tcard .td{font-size:13px;line-height:1.55;color:var(--p-ink,#222)}
+.tcard:has(input:checked){border-color:var(--p-gold,#333);box-shadow:0 0 0 2px var(--p-gold,#333)}
+.tcard:has(input:focus-visible){outline:3px solid var(--p-gold,#333);outline-offset:2px}
+@media (max-width:640px){.tgrid{grid-template-columns:1fr}:is(#acct,.fwl-md,body) .tpicker label.tcard{grid-template-columns:96px 1fr}.tcard img{width:96px}}
+.tswitch{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:13px}
+.tswitch .small{margin:0}.tswitch .tl{font-weight:700}
+.tswitch .tbtn{font:inherit;font-size:13px;padding:4px 12px;border-radius:99px;border:1.5px solid var(--p-text,#333);background:transparent;color:var(--p-text,#333);cursor:pointer}
+.tswitch .tbtn[aria-pressed="true"]{background:var(--p-gold,#333);border-color:var(--p-gold,#333);color:var(--p-onacc,#fff)}
